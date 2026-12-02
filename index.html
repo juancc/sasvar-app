@@ -9,135 +9,119 @@
 <style>
 /* Página autónoma: abrir en Chrome/Edge (archivo local) o alojar en https para usar en el celular.
    VOICE: herramienta de campo, directa y clara
-   IDEA: el visor de una báscula/estación de reciclaje: cámara grande + etiqueta de contenedor
-   PICTURE: el visor de cámara en vivo ocupa la mitad de la pantalla; el resultado es una "etiqueta" de contenedor
-   COLOUR and TYPE: tinta carbón, papel blanco, amarillo contenedor como acento; Archivo + Inter
-   LAYOUT: visor a la izquierda, controles y resultado en columna derecha; apilado bajo 760px */
-:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#121513);--panel:light-dark(#ffffff,#1c201d);--ink:light-dark(#161a17,#eef1ec);--mut:light-dark(#5d655f,#9aa49d);--line:light-dark(#d9dbd3,#2d332f);--acc:#f2c230;--accInk:#1a1600;--err:light-dark(#b3261e,#ff8a80)}
+   IDEA: visor de estación de reciclaje: cámara grande con la etiqueta del contenedor encima
+   PICTURE: visor de cámara; el resultado aparece como etiqueta sobre la foto
+   COLOUR and TYPE: tinta carbón, papel blanco, amarillo contenedor; Archivo + Inter
+   LAYOUT: visor + un botón principal en la primera pantalla; extras debajo */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#121513);--panel:light-dark(#ffffff,#1c201d);--ink:light-dark(#161a17,#eef1ec);--mut:light-dark(#5d655f,#9aa49d);--line:light-dark(#d9dbd3,#2d332f);--acc:#f2c230;--accInk:#1a1600;--err:#ff8a80}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-header{padding:20px max(4vw,16px) 8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
-h1{font:800 clamp(26px,3vw,34px)/1.05 Archivo,sans-serif;margin:0;letter-spacing:-.01em}
-header p{margin:0;color:var(--mut);font-size:14px}
-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 28px;max-width:1240px}
-.view{position:relative;background:#0b0d0c;border-radius:16px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 1px 0 var(--line),0 18px 40px -24px #000}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 6px;display:flex;align-items:baseline;gap:12px;max-width:720px;margin:auto}
+h1{font:800 26px/1.05 Archivo,sans-serif;margin:0}
+header p{margin:0;color:var(--mut);font-size:13px}
+main{max-width:720px;margin:auto;padding:4px 12px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.view{position:relative;background:#0b0d0c;border-radius:16px;overflow:hidden;width:100%;aspect-ratio:3/4;height:auto;max-height:calc(100dvh - 190px);min-height:260px;margin:auto}
+@media(orientation:landscape){.view{aspect-ratio:4/3}}
 .view video,.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .view img{display:none;object-fit:contain;background:#0b0d0c}.mirror{transform:scaleX(-1)}
-.view .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfd6d0;padding:24px;font-size:15px}
-.frame{position:absolute;inset:9%;border:2px dashed rgba(242,194,48,.55);border-radius:12px;pointer-events:none}
-.side{display:flex;flex-direction:column;gap:12px}
-label.l{font-size:13px;color:var(--mut);font-weight:500}
-select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
-select,input[type=text]{width:100%;padding:8px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
-button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;font-weight:600;cursor:pointer}
-button.go{background:var(--acc);color:var(--accInk);border-color:transparent}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tag{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:140px;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.tag .k{font-size:13px;color:var(--mut)}
-.tag .v{font:800 clamp(30px,4vw,44px)/1.05 Archivo,sans-serif;text-wrap:balance}
-.tag .d{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
-.tag.err .v{color:var(--err);font-size:22px}
-.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:middle}
-.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:40%;background:var(--acc);animation:run 1s linear infinite}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfd6d0;padding:24px;font-size:15px}
+.frame{position:absolute;inset:8%;border:2px dashed rgba(242,194,48,.5);border-radius:12px;pointer-events:none}
+.res{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(14,17,15,.86);color:#f2f5f1;border-radius:14px;padding:12px 14px;display:none;flex-direction:column;gap:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.res.on{display:flex}
+.res .k{font-size:12px;color:#b8c2bb}
+.res .v{font:800 clamp(26px,8vw,38px)/1.05 Archivo,sans-serif;display:flex;align-items:center;gap:10px}
+.res .d{font-size:12px;color:#b8c2bb;overflow-wrap:anywhere}
+.res.err .v{color:var(--err);font-size:20px}
+.sw{flex:none;width:14px;height:14px;border-radius:4px}
+.bar{height:4px;border-radius:2px;background:#2d332f;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:40%;background:var(--acc);animation:run 1s linear infinite}
 @keyframes run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
-.hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.hist figure{margin:0;flex:none;width:84px;font-size:12px;color:var(--mut)}
-.hist img{width:84px;height:63px;object-fit:cover;border-radius:8px;display:block;margin-bottom:3px}
-details{font-size:14px;color:var(--mut)}details summary{cursor:pointer;min-height:32px}
-.note{font-size:13px;color:var(--mut)}
-.native{display:none}.hide{display:none!important}
+.flip{position:absolute;top:10px;right:10px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:rgba(14,17,15,.6);border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center}
+.flip svg{width:24px;height:24px}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:12px}
+select,input[type=text]{width:100%;padding:8px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{width:100%;min-height:58px;font-size:18px;background:var(--acc);color:var(--accInk);border-color:transparent;font-weight:700}
+.row{display:flex;gap:8px}.row>*{flex:1 1 0}
+.hidden{display:none!important}
 input[type=file]{display:none}
-@media(max-width:760px),(orientation:portrait){
-  header{padding:calc(12px + env(safe-area-inset-top)) 16px 4px;gap:8px}
-  header p{font-size:13px;flex-basis:100%}
-  main{grid-template-columns:minmax(0,1fr);gap:12px;padding:8px 12px calc(20px + env(safe-area-inset-bottom))}
-  .view{aspect-ratio:3/4;max-height:62vh;margin-inline:auto;width:100%;border-radius:14px}
-  .side{gap:10px}
-  .row{gap:8px}.row>*{flex:1 1 0}
-  button{min-height:52px;font-size:17px}
-  .tag{min-height:110px;padding:14px}
-  .tag .v{font-size:clamp(28px,9vw,40px)}
-}
+.hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hist figure{margin:0;flex:none;width:80px;font-size:12px;color:var(--mut)}
+.hist img{width:80px;height:60px;object-fit:cover;border-radius:8px;display:block;margin-bottom:2px}
+details{font-size:14px;color:var(--mut)}summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+details .in{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+label.l{font-size:13px;font-weight:500}
 </style>
 </head>
 <body>
-<header><h1>SASVAR</h1><p>Toma una foto del residuo y obtén su categoría</p></header>
+<header><h1>SASVAR</h1><p>Clasifica residuos con una foto</p></header>
 <main>
-  <section>
-    <div class="view" id="view">
-      <video id="video" autoplay playsinline muted></video>
-      <img id="photo" alt="Foto capturada">
-      <div class="frame"></div>
-      <div class="msg" id="vmsg">Iniciando cámara…</div>
-    </div>
-  </section>
-  <section class="side">
-    <div class="live">
+  <div class="view" id="view">
+    <video id="video" autoplay playsinline muted></video>
+    <img id="photo" alt="Foto capturada">
+    <div class="frame"></div>
+    <div class="msg" id="vmsg">Iniciando cámara…</div>
+    <button class="flip hidden" id="switch" aria-label="Cambiar cámara" title="Cambiar cámara">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 15a3 3 0 0 1-5.2 2"/><path d="M14 9v2h2M10 19v-2H8"/></svg>
+    </button>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+
+  <button class="go" id="go" disabled>Capturar y clasificar</button>
+  <div class="row hidden" id="nativeRow">
+    <button class="go" id="nBack">Cámara trasera</button>
+    <button id="nFront" style="min-height:58px">Frontal</button>
+  </div>
+
+  <div class="hist" id="hist"></div>
+
+  <details>
+    <summary>Más opciones</summary>
+    <div class="in">
       <label class="l" for="cams">Cámara</label>
       <select id="cams"></select>
-    </div>
-    <div class="row live">
-      <button id="switch">Cambiar cámara</button>
-      <button id="shoot" class="go">Capturar</button>
-    </div>
-    <div class="row native">
-      <button id="nBack" class="go">Cámara trasera</button>
-      <button id="nFront">Cámara frontal</button>
-    </div>
-    <div class="row">
-      <button id="retake" disabled>Nueva foto</button>
-      <button id="send" class="go" disabled>Clasificar</button>
-    </div>
-    <div class="row"><button id="upBtn">Subir imagen</button></div>
-    <input type="file" id="fBack" accept="image/*" capture="environment">
-    <input type="file" id="fFront" accept="image/*" capture="user">
-    <input type="file" id="file" accept="image/*">
-    <div class="tag" id="res"><div class="k">Categoría</div><div class="v">—</div><div class="d">Captura una foto para clasificarla</div></div>
-    <div class="hist" id="hist"></div>
-    <details>
-      <summary>Configuración</summary>
+      <button id="upBtn">Subir imagen y clasificar</button>
       <label class="l" for="user">Usuario</label>
       <input type="text" id="user" value="webapp">
-      <p class="note">Endpoint: API-V0 (AWS us-east-2, version3/newdata/fromweb3)</p>
-    </details>
-  </section>
+    </div>
+  </details>
+  <input type="file" id="fBack" accept="image/*" capture="environment">
+  <input type="file" id="fFront" accept="image/*" capture="user">
+  <input type="file" id="file" accept="image/*">
 </main>
 <script>
 {
 const API = 'https://f4qi82iqgf.execute-api.us-east-2.amazonaws.com/version3/newdata/fromweb3';
 const API_KEY = 'Vf7EtvklZ8aDXRQGNWLfs3pUdjYv6ySP3pMR3gjS';
 const LABELS = {'-1':'Incierto',0:'Botella',1:'Empaques impresos',2:'Envase',3:'Lata',4:'Orgánico',5:'Otros',6:'Papel no reciclable',7:'Papeles'};
-const COLORS = {'-1':'#8a8f8b',0:'#1d6fd1',1:'#d14b8f',2:'#2aa3a0',3:'#9aa3ad',4:'#5b9b3a',5:'#8a6d5a',6:'#c0533b',7:'#e6b422'};
+const COLORS = {'-1':'#8a8f8b',0:'#3d8bf2',1:'#e0609f',2:'#2fb5b1',3:'#aab3bd',4:'#6bb048',5:'#a3826b',6:'#e0674d',7:'#f2c230'};
 const MAX_SIDE = 1280;
 const $ = id => document.getElementById(id);
-const video = $('video'), photo = $('photo'), cams = $('cams');
-let stream = null, devs = [], b64 = null;
+const video = $('video'), photo = $('photo'), cams = $('cams'), res = $('res');
+let stream = null, devs = [], busy = false;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function nativeMode(){
-  // Sin cámara en vivo (vista compartida / móvil): usar la cámara nativa del teléfono
-  document.querySelectorAll('.live').forEach(e => e.classList.add('hide'));
-  document.querySelectorAll('.native').forEach(e => e.style.display = 'flex');
-  vmsg('Usa “Cámara trasera” o “Cámara frontal” para tomar la foto');
-}
 function vmsg(t){ $('vmsg').textContent = t || ''; $('vmsg').style.display = t ? 'grid' : 'none'; }
-function result(v, d, k = 'Categoría', err = false, color = null){
-  const r = $('res'); r.className = 'tag' + (err ? ' err' : '');
-  r.innerHTML = `<div class="k">${esc(k)}</div><div class="v">${color ? `<span class="swatch" style="background:${color}"></span>` : ''}${esc(v)}</div><div class="d">${esc(d)}</div>`;
+function show(v, d, {k = 'Categoría', err = false, color = null} = {}){
+  res.className = 'res on' + (err ? ' err' : '');
+  res.innerHTML = `<div class="k">${esc(k)}</div><div class="v">${color ? `<span class="sw" style="background:${color}"></span>` : ''}<span>${esc(v)}</span></div><div class="d">${esc(d)}</div>`;
 }
-function loading(){ $('res').className = 'tag'; $('res').innerHTML = '<div class="k">Consultando servidor…</div><div class="bar"><i></i></div>'; }
+function loading(){ res.className = 'res on'; res.innerHTML = '<div class="k">Clasificando…</div><div class="bar"><i></i></div>'; }
+function live(){ photo.style.display = 'none'; video.style.display = 'block'; res.className = 'res'; }
 
 async function listCams(){
-  try {
-    devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-  } catch { devs = []; }
+  try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch { devs = []; }
   const cur = stream?.getVideoTracks()[0]?.getSettings().deviceId;
   cams.innerHTML = devs.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cur ? ' selected' : ''}>${esc(d.label || 'Cámara ' + (i + 1))}</option>`).join('');
-  $('switch').disabled = devs.length < 2 || !!b64;
+  $('switch').classList.toggle('hidden', !stream || devs.length < 2);
+}
+
+function nativeMode(){
+  $('go').classList.add('hidden'); $('nativeRow').classList.remove('hidden');
+  vmsg('Toca “Cámara trasera” o “Frontal” para tomar la foto');
 }
 
 async function start(c){
@@ -145,71 +129,60 @@ async function start(c){
   if (!navigator.mediaDevices?.getUserMedia){ stream = null; nativeMode(); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},...c},audio:false});
-  } catch (e) {
-    stream = null; nativeMode(); return;
-  }
-  video.srcObject = stream; vmsg('');
-  $('shoot').disabled = false;
+  } catch { stream = null; nativeMode(); return; }
+  video.srcObject = stream; vmsg(''); live();
+  $('go').disabled = false;
   const tr = stream.getVideoTracks()[0], s = tr.getSettings();
   video.classList.toggle('mirror', s.facingMode === 'user' || /front|frontal|facetime|integrated|built-in/i.test(tr.label));
   await listCams();
 }
 
 function nextCam(){
-  if (devs.length < 2) return;
+  if (devs.length < 2 || busy) return;
   const i = devs.findIndex(d => d.deviceId === cams.value);
   const n = devs[(i + 1) % devs.length];
   cams.value = n.deviceId; start({deviceId:{exact:n.deviceId}});
 }
 
-function setFrame(src, w, h){
+function toJpeg(src, w, h){
   const k = Math.min(1, MAX_SIDE / Math.max(w, h));
   const c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
   const url = c.toDataURL('image/jpeg', 0.9);
-  b64 = url.split(',')[1];
-  photo.src = url; photo.style.display = 'block'; video.style.display = 'none';
-  mode(true);
-  result('—', `Foto lista · ${c.width}×${c.height} · ${Math.round(b64.length * .75 / 1024)} KB`);
-}
-function shoot(){ if (video.videoWidth) setFrame(video, video.videoWidth, video.videoHeight); }
-function retake(){
-  b64 = null; photo.style.display = 'none'; video.style.display = 'block'; mode(false);
-  result('—', 'Captura una foto para clasificarla');
-  if (!stream) vmsg('Usa “Cámara trasera” o “Cámara frontal” para tomar la foto');
-}
-function mode(cap){
-  $('shoot').disabled = cap || !stream; cams.disabled = cap;
-  $('switch').disabled = cap || devs.length < 2;
-  $('retake').disabled = !cap; $('send').disabled = !cap;
+  photo.src = url; photo.style.display = 'block'; video.style.display = 'none'; vmsg('');
+  return url;
 }
 
-async function post(body){
-  const res = await fetch(API, {method:'POST', headers:{'x-api-key':API_KEY,'Content-Type':'application/json'}, body});
-  return {status: res.status, text: await res.text()};
-}
-
-async function send(){
-  if (!b64) return;
-  $('send').disabled = true; loading();
-  const t0 = performance.now(), shot = photo.src;
+async function classify(url){
+  busy = true; $('go').disabled = true; loading();
+  const t0 = performance.now();
   try {
-    const r = await post(JSON.stringify({frame: b64, user: $('user').value.trim() || 'webapp'}));
+    const r = await fetch(API, {method:'POST', headers:{'x-api-key':API_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({frame: url.split(',')[1], user: $('user').value.trim() || 'webapp'})});
+    const text = await r.text();
     const secs = ((performance.now() - t0) / 1000).toFixed(2);
-    let ans; try { ans = JSON.parse(r.text); } catch { ans = r.text; }
-    if (r.status === 200 && ans && typeof ans === 'object' && 'prediction' in ans){
+    let ans; try { ans = JSON.parse(text); } catch { ans = text; }
+    if (r.ok && ans && typeof ans === 'object' && 'prediction' in ans){
       const p = String(ans.prediction), name = LABELS[p] ?? ('Clase ' + p);
       const extra = Object.entries(ans).filter(([k]) => k !== 'prediction').map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ');
-      result(name, `Clase ${p} · ${secs} s${extra ? ' · ' + extra : ''}`, 'Categoría', false, COLORS[p] || '#888');
-      addHist(shot, name);
+      show(name, `Clase ${p} · ${secs} s${extra ? ' · ' + extra : ''}`, {color: COLORS[p] || '#888'});
+      addHist(url, name);
     } else {
-      result('Respuesta sin predicción', `HTTP ${r.status} · ${typeof ans === 'string' ? ans : JSON.stringify(ans)}`.slice(0, 400), 'Servidor', true);
+      show('Respuesta sin predicción', `HTTP ${r.status} · ${typeof ans === 'string' ? ans : JSON.stringify(ans)}`.slice(0, 300), {k:'Servidor', err:true});
     }
   } catch (e) {
-    const cors = e instanceof TypeError;
-    result('No se pudo enviar', cors ? 'El navegador bloqueó la petición: revisa la conexión y que el API tenga CORS habilitado (Access-Control-Allow-Origin y Allow-Headers: x-api-key, content-type).' : e.message, 'Servidor', true);
-  } finally { $('send').disabled = !b64; }
+    show('No se pudo enviar', e instanceof TypeError ? 'Revisa la conexión o el CORS del API.' : e.message, {k:'Servidor', err:true});
+  } finally {
+    busy = false; $('go').disabled = !stream;
+  }
+}
+
+function go(){
+  if (busy || !stream) return;
+  if (photo.style.display === 'block'){ live(); }   // vuelve a vivo y captura al instante
+  if (!video.videoWidth) return;
+  classify(toJpeg(video, video.videoWidth, video.videoHeight));
 }
 
 function addHist(src, name){
@@ -220,22 +193,22 @@ function addHist(src, name){
   while ($('hist').children.length > 12) $('hist').lastChild.remove();
 }
 
-
-$('shoot').onclick = shoot; $('retake').onclick = retake; $('send').onclick = send; $('switch').onclick = nextCam;
-cams.onchange = () => start({deviceId:{exact:cams.value}});
 const onFile = e => {
   const f = e.target.files[0]; if (!f) return;
-  const im = new Image(); im.onload = () => { vmsg(''); setFrame(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(im.src); };
+  const im = new Image();
+  im.onload = () => { const url = toJpeg(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(im.src); classify(url); };
   im.src = URL.createObjectURL(f); e.target.value = '';
 };
 ['file', 'fBack', 'fFront'].forEach(id => $(id).onchange = onFile);
+$('go').onclick = go;
+$('switch').onclick = nextCam;
 $('upBtn').onclick = () => $('file').click();
 $('nBack').onclick = () => $('fBack').click();
 $('nFront').onclick = () => $('fFront').click();
+$('view').addEventListener('click', e => { if (e.target.closest('.flip') || busy) return; if (stream && photo.style.display === 'block') live(); });
+cams.onchange = () => start({deviceId:{exact:cams.value}});
 navigator.mediaDevices?.addEventListener?.('devicechange', listCams);
-mode(false);
 start({facingMode:{ideal:'environment'}});
-
 }
 </script>
 </body>
