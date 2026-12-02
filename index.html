@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SASVAR Clasificador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Página autónoma: abrir en Chrome/Edge (archivo local) o alojar en https para usar en el celular.
+   VOICE: herramienta de campo, directa y clara
+   IDEA: el visor de una báscula/estación de reciclaje: cámara grande + etiqueta de contenedor
+   PICTURE: el visor de cámara en vivo ocupa la mitad de la pantalla; el resultado es una "etiqueta" de contenedor
+   COLOUR and TYPE: tinta carbón, papel blanco, amarillo contenedor como acento; Archivo + Inter
+   LAYOUT: visor a la izquierda, controles y resultado en columna derecha; apilado bajo 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#121513);--panel:light-dark(#ffffff,#1c201d);--ink:light-dark(#161a17,#eef1ec);--mut:light-dark(#5d655f,#9aa49d);--line:light-dark(#d9dbd3,#2d332f);--acc:#f2c230;--accInk:#1a1600;--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{padding:20px max(4vw,16px) 8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+h1{font:800 clamp(26px,3vw,34px)/1.05 Archivo,sans-serif;margin:0;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 28px;max-width:1240px}
+.view{position:relative;background:#0b0d0c;border-radius:16px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 1px 0 var(--line),0 18px 40px -24px #000}
+.view video,.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.view img{display:none;object-fit:contain;background:#0b0d0c}.mirror{transform:scaleX(-1)}
+.view .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfd6d0;padding:24px;font-size:15px}
+.frame{position:absolute;inset:9%;border:2px dashed rgba(242,194,48,.55);border-radius:12px;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:12px}
+label.l{font-size:13px;color:var(--mut);font-weight:500}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+select,input[type=text]{width:100%;padding:8px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;font-weight:600;cursor:pointer}
+button.go{background:var(--acc);color:var(--accInk);border-color:transparent}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tag{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:140px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.tag .k{font-size:13px;color:var(--mut)}
+.tag .v{font:800 clamp(30px,4vw,44px)/1.05 Archivo,sans-serif;text-wrap:balance}
+.tag .d{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.tag.err .v{color:var(--err);font-size:22px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:40%;background:var(--acc);animation:run 1s linear infinite}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+.hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hist figure{margin:0;flex:none;width:84px;font-size:12px;color:var(--mut)}
+.hist img{width:84px;height:63px;object-fit:cover;border-radius:8px;display:block;margin-bottom:3px}
+details{font-size:14px;color:var(--mut)}details summary{cursor:pointer;min-height:32px}
+.note{font-size:13px;color:var(--mut)}
+.native{display:none}.hide{display:none!important}
+input[type=file]{display:none}
+@media(max-width:760px),(orientation:portrait){
+  header{padding:calc(12px + env(safe-area-inset-top)) 16px 4px;gap:8px}
+  header p{font-size:13px;flex-basis:100%}
+  main{grid-template-columns:minmax(0,1fr);gap:12px;padding:8px 12px calc(20px + env(safe-area-inset-bottom))}
+  .view{aspect-ratio:3/4;max-height:62vh;margin-inline:auto;width:100%;border-radius:14px}
+  .side{gap:10px}
+  .row{gap:8px}.row>*{flex:1 1 0}
+  button{min-height:52px;font-size:17px}
+  .tag{min-height:110px;padding:14px}
+  .tag .v{font-size:clamp(28px,9vw,40px)}
+}
+</style>
+</head>
+<body>
+<header><h1>SASVAR</h1><p>Toma una foto del residuo y obtén su categoría</p></header>
+<main>
+  <section>
+    <div class="view" id="view">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="photo" alt="Foto capturada">
+      <div class="frame"></div>
+      <div class="msg" id="vmsg">Iniciando cámara…</div>
+    </div>
+  </section>
+  <section class="side">
+    <div class="live">
+      <label class="l" for="cams">Cámara</label>
+      <select id="cams"></select>
+    </div>
+    <div class="row live">
+      <button id="switch">Cambiar cámara</button>
+      <button id="shoot" class="go">Capturar</button>
+    </div>
+    <div class="row native">
+      <button id="nBack" class="go">Cámara trasera</button>
+      <button id="nFront">Cámara frontal</button>
+    </div>
+    <div class="row">
+      <button id="retake" disabled>Nueva foto</button>
+      <button id="send" class="go" disabled>Clasificar</button>
+    </div>
+    <div class="row"><button id="upBtn">Subir imagen</button></div>
+    <input type="file" id="fBack" accept="image/*" capture="environment">
+    <input type="file" id="fFront" accept="image/*" capture="user">
+    <input type="file" id="file" accept="image/*">
+    <div class="tag" id="res"><div class="k">Categoría</div><div class="v">—</div><div class="d">Captura una foto para clasificarla</div></div>
+    <div class="hist" id="hist"></div>
+    <details>
+      <summary>Configuración</summary>
+      <label class="l" for="user">Usuario</label>
+      <input type="text" id="user" value="webapp">
+      <p class="note">Endpoint: API-V0 (AWS us-east-2, version3/newdata/fromweb3)</p>
+    </details>
+  </section>
+</main>
+<script>
+{
+const API = 'https://f4qi82iqgf.execute-api.us-east-2.amazonaws.com/version3/newdata/fromweb3';
+const API_KEY = 'Vf7EtvklZ8aDXRQGNWLfs3pUdjYv6ySP3pMR3gjS';
+const LABELS = {'-1':'Incierto',0:'Botella',1:'Empaques impresos',2:'Envase',3:'Lata',4:'Orgánico',5:'Otros',6:'Papel no reciclable',7:'Papeles'};
+const COLORS = {'-1':'#8a8f8b',0:'#1d6fd1',1:'#d14b8f',2:'#2aa3a0',3:'#9aa3ad',4:'#5b9b3a',5:'#8a6d5a',6:'#c0533b',7:'#e6b422'};
+const MAX_SIDE = 1280;
+const $ = id => document.getElementById(id);
+const video = $('video'), photo = $('photo'), cams = $('cams');
+let stream = null, devs = [], b64 = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function nativeMode(){
+  // Sin cámara en vivo (vista compartida / móvil): usar la cámara nativa del teléfono
+  document.querySelectorAll('.live').forEach(e => e.classList.add('hide'));
+  document.querySelectorAll('.native').forEach(e => e.style.display = 'flex');
+  vmsg('Usa “Cámara trasera” o “Cámara frontal” para tomar la foto');
+}
+function vmsg(t){ $('vmsg').textContent = t || ''; $('vmsg').style.display = t ? 'grid' : 'none'; }
+function result(v, d, k = 'Categoría', err = false, color = null){
+  const r = $('res'); r.className = 'tag' + (err ? ' err' : '');
+  r.innerHTML = `<div class="k">${esc(k)}</div><div class="v">${color ? `<span class="swatch" style="background:${color}"></span>` : ''}${esc(v)}</div><div class="d">${esc(d)}</div>`;
+}
+function loading(){ $('res').className = 'tag'; $('res').innerHTML = '<div class="k">Consultando servidor…</div><div class="bar"><i></i></div>'; }
+
+async function listCams(){
+  try {
+    devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  } catch { devs = []; }
+  const cur = stream?.getVideoTracks()[0]?.getSettings().deviceId;
+  cams.innerHTML = devs.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cur ? ' selected' : ''}>${esc(d.label || 'Cámara ' + (i + 1))}</option>`).join('');
+  $('switch').disabled = devs.length < 2 || !!b64;
+}
+
+async function start(c){
+  stream?.getTracks().forEach(t => t.stop());
+  if (!navigator.mediaDevices?.getUserMedia){ stream = null; nativeMode(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},...c},audio:false});
+  } catch (e) {
+    stream = null; nativeMode(); return;
+  }
+  video.srcObject = stream; vmsg('');
+  $('shoot').disabled = false;
+  const tr = stream.getVideoTracks()[0], s = tr.getSettings();
+  video.classList.toggle('mirror', s.facingMode === 'user' || /front|frontal|facetime|integrated|built-in/i.test(tr.label));
+  await listCams();
+}
+
+function nextCam(){
+  if (devs.length < 2) return;
+  const i = devs.findIndex(d => d.deviceId === cams.value);
+  const n = devs[(i + 1) % devs.length];
+  cams.value = n.deviceId; start({deviceId:{exact:n.deviceId}});
+}
+
+function setFrame(src, w, h){
+  const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.9);
+  b64 = url.split(',')[1];
+  photo.src = url; photo.style.display = 'block'; video.style.display = 'none';
+  mode(true);
+  result('—', `Foto lista · ${c.width}×${c.height} · ${Math.round(b64.length * .75 / 1024)} KB`);
+}
+function shoot(){ if (video.videoWidth) setFrame(video, video.videoWidth, video.videoHeight); }
+function retake(){
+  b64 = null; photo.style.display = 'none'; video.style.display = 'block'; mode(false);
+  result('—', 'Captura una foto para clasificarla');
+  if (!stream) vmsg('Usa “Cámara trasera” o “Cámara frontal” para tomar la foto');
+}
+function mode(cap){
+  $('shoot').disabled = cap || !stream; cams.disabled = cap;
+  $('switch').disabled = cap || devs.length < 2;
+  $('retake').disabled = !cap; $('send').disabled = !cap;
+}
+
+async function post(body){
+  const res = await fetch(API, {method:'POST', headers:{'x-api-key':API_KEY,'Content-Type':'application/json'}, body});
+  return {status: res.status, text: await res.text()};
+}
+
+async function send(){
+  if (!b64) return;
+  $('send').disabled = true; loading();
+  const t0 = performance.now(), shot = photo.src;
+  try {
+    const r = await post(JSON.stringify({frame: b64, user: $('user').value.trim() || 'webapp'}));
+    const secs = ((performance.now() - t0) / 1000).toFixed(2);
+    let ans; try { ans = JSON.parse(r.text); } catch { ans = r.text; }
+    if (r.status === 200 && ans && typeof ans === 'object' && 'prediction' in ans){
+      const p = String(ans.prediction), name = LABELS[p] ?? ('Clase ' + p);
+      const extra = Object.entries(ans).filter(([k]) => k !== 'prediction').map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ');
+      result(name, `Clase ${p} · ${secs} s${extra ? ' · ' + extra : ''}`, 'Categoría', false, COLORS[p] || '#888');
+      addHist(shot, name);
+    } else {
+      result('Respuesta sin predicción', `HTTP ${r.status} · ${typeof ans === 'string' ? ans : JSON.stringify(ans)}`.slice(0, 400), 'Servidor', true);
+    }
+  } catch (e) {
+    const cors = e instanceof TypeError;
+    result('No se pudo enviar', cors ? 'El navegador bloqueó la petición: revisa la conexión y que el API tenga CORS habilitado (Access-Control-Allow-Origin y Allow-Headers: x-api-key, content-type).' : e.message, 'Servidor', true);
+  } finally { $('send').disabled = !b64; }
+}
+
+function addHist(src, name){
+  const f = document.createElement('figure');
+  const img = document.createElement('img'); img.src = src; img.alt = '';
+  const cap = document.createElement('figcaption'); cap.textContent = name;
+  f.append(img, cap); $('hist').prepend(f);
+  while ($('hist').children.length > 12) $('hist').lastChild.remove();
+}
+
+
+$('shoot').onclick = shoot; $('retake').onclick = retake; $('send').onclick = send; $('switch').onclick = nextCam;
+cams.onchange = () => start({deviceId:{exact:cams.value}});
+const onFile = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const im = new Image(); im.onload = () => { vmsg(''); setFrame(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(im.src); };
+  im.src = URL.createObjectURL(f); e.target.value = '';
+};
+['file', 'fBack', 'fFront'].forEach(id => $(id).onchange = onFile);
+$('upBtn').onclick = () => $('file').click();
+$('nBack').onclick = () => $('fBack').click();
+$('nFront').onclick = () => $('fFront').click();
+navigator.mediaDevices?.addEventListener?.('devicechange', listCams);
+mode(false);
+start({facingMode:{ideal:'environment'}});
+
+}
+</script>
+</body>
+</html>
